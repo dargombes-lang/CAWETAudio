@@ -1,4 +1,4 @@
-name: Build GOMBESMix PRO (JUCE VST3 & Standalone)
+name: Build CAWETAudio
 
 on:
   workflow_dispatch:
