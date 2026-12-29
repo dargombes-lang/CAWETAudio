@@ -89,7 +89,7 @@ jobs:
           if (Test-Path "dist") { Remove-Item -Recurse -Force "dist" }
           New-Item -ItemType Directory -Force -Path dist | Out-Null
 
-          $artefactsDir = "build/GOMBESMixPRO_artefacts/Release"
+          $artefactsDir = "build/CAWETAudio_artefacts/Release"
           if (Test-Path "$artefactsDir/Standalone") {
             Copy-Item -Path "$artefactsDir/Standalone/*.exe" -Destination dist -Force -ErrorAction SilentlyContinue
           }
@@ -107,5 +107,5 @@ jobs:
       - name: Upload Build Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: GOMBESMixPRO-VST3-and-Standalone
+          name: CAWETAudio
           path: dist/**/*
