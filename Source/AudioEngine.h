@@ -3,13 +3,11 @@
 #include <JuceHeader.h>
 #include <array>
 #include <atomic>
-#include <memory>
-#include "MixerBusFxState.h"
 
 class AudioEngine : public juce::AudioIODeviceCallback
 {
 public:
-    static constexpr int numMeterChannels = 8;
+    static constexpr int numMeterChannels = 32;
 
     AudioEngine();
     ~AudioEngine() override;
@@ -28,31 +26,28 @@ public:
     float getPeakLevel (int channel) const;
 
     void scanVST3Plugins();
-    juce::KnownPluginList& getKnownPlugins() { return knownPluginList; }
-
     bool loadPlugin (const juce::PluginDescription& desc, juce::String& errorMessage);
     void unloadPlugin();
-    juce::AudioPluginInstance* getActivePlugin() const { return activePlugin.get(); }
     juce::String getActivePluginName() const;
 
-    MixerBusFxState mixerState;
+    juce::AudioPluginFormatManager& getFormatManager() noexcept { return formatManager; }
+    juce::KnownPluginList& getKnownPluginList() noexcept { return knownPluginList; }
 
 private:
     double currentSampleRate = 48000.0;
     int currentBlockSize = 512;
 
-    juce::AudioBuffer<float> pluginBuffer;
-    juce::MidiBuffer midiBuffer;
-    juce::Reverb reverb;
+    std::atomic<float> masterGain { 1.0f };
+    std::array<std::atomic<bool>, numMeterChannels> mutedChannels;
+    std::array<std::atomic<float>, numMeterChannels> peakLevels;
 
     juce::AudioPluginFormatManager formatManager;
     juce::KnownPluginList knownPluginList;
+    juce::CriticalSection pluginLock;
     std::unique_ptr<juce::AudioPluginInstance> activePlugin;
-    mutable juce::CriticalSection pluginLock;
 
-    std::atomic<float> masterGain { 1.0f };
-    std::array<std::atomic<bool>, numMeterChannels> mutedChannels {};
-    std::array<std::atomic<float>, numMeterChannels> peakLevels {};
+    juce::AudioBuffer<float> pluginBuffer;
+    juce::MidiBuffer midiBuffer;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (AudioEngine)
 };
